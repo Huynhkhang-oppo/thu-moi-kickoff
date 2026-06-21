@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Thư Mời VIP: KICKOFF ĐỘT PHÁ FLAGSHIP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.6.0/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --gold-primary: #d4af37;
+            --gold-light: #f3e5ab;
+            --gold-dark: #aa771c;
+            --green-dark: #022c22;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000;
+            color: #fff;
+            overflow: hidden; 
+            touch-action: pan-y;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Phông nền sử dụng Backdrop Picture1_2.jpg với hiệu ứng mờ sang trọng */
+        .app-bg {
+            position: absolute;
+            inset: 0;
+            background: url('Picture1_2.jpg') no-repeat center center;
+            background-size: cover;
+            z-index: 0;
+        }
+        .app-bg-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(2, 44, 34, 0.75); /* Phủ xanh đen tương đồng */
+            backdrop-filter: blur(15px);
+            z-index: 1;
+        }
+
+        .serif { font-family: 'Playfair Display', serif; }
+
+        /* Chữ vàng óng ánh kim */
+        .text-gold {
+            background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .bg-gold {
+            background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+        }
+        .border-gold {
+            border-color: rgba(212, 175, 55, 0.6);
+        }
+
+        /* Thanh cuộn tinh tế */
+        .custom-scroll::-webkit-scrollbar { width: 3px; }
+        .custom-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.5); border-radius: 4px; }
+
+        /* --- CẤU TRÚC CUỐN SÁCH LẬT TỪNG TRANG 3D --- */
+        .book-container {
+            position: relative;
+            z-index: 10;
+            width: 92%; /* Tối ưu hóa bề rộng trên mobile */
+            max-width: 420px;
+            height: 76vh; /* Tăng chiều cao tránh che khuất nội dung */
+            height: 76dvh;
+            max-height: 800px;
+            perspective: 2000px; /* Tạo độ sâu 3D */
+        }
+
+        .page {
+            position: absolute;
+            inset: 0;
+            transform-origin: left center; /* Điểm neo để lật ở cạnh trái */
+            transform-style: preserve-3d;
+            transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.8s ease 0.2s;
+            border-radius: 12px;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.1);
+            background: #022c22;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Hình nền mờ cho các trang bên trong */
+        .page-bg {
+            position: absolute;
+            inset: 0;
+            background: url('Picture1_2.jpg') no-repeat center center;
+            background-size: cover;
+            opacity: 0.3; /* Mờ để chữ nổi lên */
+            z-index: 0;
+        }
+
+        /* Khung viền vàng bên trong trang giấy */
+        .page-border {
+            position: absolute;
+            inset: 12px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 8px;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .corner {
+            position: absolute;
+            width: 15px; height: 15px;
+            border: 2px solid var(--gold-primary);
+            z-index: 2;
+        }
+        .corner-tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+        .corner-tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+        .corner-br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+        .page-content {
+            position: relative;
+            z-index: 10;
+            height: 100%;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Class để lật trang */
+        .page.flipped {
+            transform: rotateY(-110deg);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Nút bấm điều hướng */
+        .nav-controls {
+            position: relative;
+            z-index: 20;
+            width: 90%;
+            max-width: 420px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease 1s;
+        }
+        .nav-controls.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .btn-luxury {
+            background: rgba(2, 44, 34, 0.8);
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            color: #f3e5ab;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .btn-luxury:hover {
+            background: rgba(212, 175, 55, 0.2);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+        .btn-luxury:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Input sang trọng */
+        .input-luxury {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            color: #fff;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+        }
+        .input-luxury:focus {
+            outline: none;
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.2), inset 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        /* Dresscode dots */
+        .dot {
+            width: 24px; height: 24px; border-radius: 50%;
+            box-shadow: inset 0 -2px 4px rgba(0,0,0,0.3), 0 2px 5px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* Hiệu ứng xoay đĩa nhạc */
+        @keyframes rotate-disc {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .music-spin {
+            animation: rotate-disc 6s linear infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BACKGROUND CHÍNH -->
+    <div class="app-bg"></div>
+    <div class="app-bg-overlay"></div>
+
+    <!-- Thẻ âm thanh thông minh điều khiển nhạc nền -->
+    <audio id="bg-music" loop></audio>
+
+    <!-- Nút đĩa nhạc nổi phục vụ trải nghiệm VIP -->
+    <div id="music-widget" class="fixed top-4 right-4 z-[100] hidden">
+        <button onclick="toggleMusic()" id="music-btn" class="w-11 h-11 rounded-full bg-black/60 border border-gold flex items-center justify-center shadow-[0_0_15px_rgba(212,175,55,0.4)] transition-all active:scale-90 hover:bg-green-950">
+            <i id="music-icon" class="fa-solid fa-compact-disc text-gold text-lg"></i>
+        </button>
+    </div>
+
+    <!-- MÀN HÌNH ĐĂNG NHẬP -->
+    <div id="login-screen" class="absolute inset-0 flex flex-col items-center justify-center z-50 p-4 transition-opacity duration-700">
+        <div class="relative w-full max-w-sm rounded-2xl overflow-hidden border border-gold shadow-[0_0_40px_rgba(0,0,0,0.8)] backdrop-blur-md bg-black/40 px-4 py-8 sm:p-8 text-center">
+            
+            <h1 class="serif text-xl sm:text-2xl font-bold text-gold mb-2 uppercase tracking-widest leading-snug">Thư Mời Sự Kiện<br><span class="text-[11px] sm:text-sm text-white mt-2 block tracking-widest whitespace-nowrap">TĂNG TỐC RENO - ĐỘT PHÁ FLAGSHIP</span></h1>
+            <p class="text-gray-300 text-sm mb-8 font-light italic">Vui lòng xác nhận danh tính để mở thiệp</p>
+
+            <div class="space-y-5">
+                <div class="relative">
+                    <input type="text" id="guest-name-input" placeholder="Nhập họ và tên..." class="input-luxury w-full px-5 py-4 rounded-xl text-center font-medium transition-all" onkeypress="handleEnter(event)">
+                    <div id="error-msg" class="text-red-400 text-xs mt-2 font-medium hidden">Không tìm thấy tên trong danh sách.</div>
+                </div>
+                
+                <button onclick="checkName()" class="w-full bg-gold text-green-900 font-bold py-4 px-4 rounded-xl shadow-lg transition-transform active:scale-95 text-sm uppercase tracking-widest">
+                    Mở Thiệp
+                </button>
+            </div>
+            <p class="mt-6 text-[10px] text-gray-500 font-light">Mẫu test: "Admin", "Phan Thế Mỹ", "Mai Tuấn Kiệt"...</p>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH THIỆP (LẬT TRANG) -->
+    <div class="book-container hidden" id="invitation-book">
+        
+        <!-- TRANG 5: QR KHẢO SÁT VÀ LỜI CẢM ƠN (Nằm dưới cùng) -->
+        <div class="page" id="page5" style="z-index: 1;">
+            <div class="page-bg"></div>
+            <div class="page-border"></div>
+            
+            <div class="page-content items-center text-center overflow-y-auto custom-scroll pr-2">
+                <h2 class="serif text-xl sm:text-2xl text-gold mb-4 uppercase tracking-widest border-b border-gold/30 pb-2 inline-block">Khảo Sát Sự Kiện</h2>
+                
+                <div class="space-y-6 w-full flex-1 flex flex-col items-center justify-center">
+                    <!-- QR Khảo sát duy nhất của sự kiện -->
+                    <div class="pb-2">
+                        <h3 class="text-white font-medium text-[11px] mb-2 uppercase tracking-wider"><i class="fa-solid fa-pen-to-square text-gold mr-1"></i> Mã Khảo Sát</h3>
+                        <div class="bg-white p-2 rounded-xl shadow-[0_0_15px_rgba(212,175,55,0.2)] border-2 border-gold inline-block mb-3">
+                            <!-- Mã QR tạo trực tiếp từ link Google Form -->
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https://forms.gle/62DtrxmjDoVZcUDQA" alt="QR Khảo Sát" class="w-24 h-24 object-contain">
+                        </div>
+                        <br>
+                        <a href="https://forms.gle/62DtrxmjDoVZcUDQA" target="_blank" class="inline-block bg-black/40 border border-gold/50 text-gold text-[10px] px-4 py-2 rounded-full font-medium transition-all hover:bg-gold hover:text-black">
+                            <i class="fa-solid fa-link mr-1"></i> Nhấn vào đây để mở Form
+                        </a>
+                    </div>
+                </div>
+                
+                <h2 class="serif text-2xl text-gold mt-4">Trân Trọng Cảm Ơn!</h2>
+                <p class="text-[9px] text-gray-400 uppercase tracking-widest mt-1 pb-4">OPPO Vietnam - 2026</p>
+            </div>
+        </div>
+
+        <!-- TRANG 4: LỊCH TRÌNH -->
+        <div class="page" id="page4" style="z-index: 2;">
+            <div class="page-bg"></div>
+            <div class="page-border"></div>
+            
+            <div class="page-content">
+                <h2 class="serif text-2xl text-gold text-center mb-4 uppercase tracking-widest border-b border-gold/30 pb-2">Lịch Trình</h2>
+                
+                <div class="flex-1 overflow-y-auto custom-scroll pr-2 relative">
+                    <div class="border-l border-gold/50 ml-3 space-y-4 py-2">
+                        <!-- Lịch trình các hoạt động chi tiết -->
+                        <div class="pl-5 relative">
+                            <div class="absolute w-2 h-2 bg-gold rounded-full -left-[4px] top-1.5 shadow-[0_0_5px_#d4af37]"></div>
+                            <div class="text-gold text-sm font-semibold">08:15 - 08:30 <span class="text-gray-300 font-normal text-xs ml-1 block sm:inline">Ổn định</span></div>
+                            <div class="text-xs text-gray-400 mt-0.5 font-light">Tập trung ổn định</div>
+                        </div>
+                        <div class="pl-5 relative">
+                            <div class="absolute w-2 h-2 bg-gold rounded-full -left-[4px] top-1.5 shadow-[0_0_5px_#d4af37]"></div>
+                            <div class="text-gold text-sm font-semibold">08:30 - 08:40 <span class="text-gray-300 font-normal text-xs ml-1 block sm:inline">Khai mạc</span></div>
+                            <div class="text-xs text-gray-400 mt-0.5 font-light">MC khai mạc kickoff</div>
+                        </div>
+                        <div class="pl-5 relative">
+                            <div class="absolute w-2 h-2 bg-gold rounded-full -left-[4px] top-1.5 shadow-[0_0_5px_#d4af37]"></div>
+                            <div class="text-gold text-sm font-semibold">08:40 - 09:15 <span class="text-gray-300 font-normal text-xs ml-1 block sm:inline">Tổng kết</span></div>
+                            <div class="text-xs text-gray-400 mt-0.5 font-light">RM tổng kết RENO 15 & Find X9s</div>
+                        </div>
+                        <div class="pl-5 relative">
+                            <div class="absolute w-2 h-2 bg-gold rounded-full -left-[4px] top-1.5 shadow-[0_0_5px_#d4af37]"></div>
+                            <div class="text-gold text-sm font-semibold">09:15 - 09:30 <span class="text-gray-300 font-normal text-xs ml-1 block sm:inline">Vinh danh</span></div>
+                            <div class="text-xs text-gray-400 mt-0.5 font-light">Vinh danh xuất sắc & Trao vé OPPO Tour</div>
+                        </div>
+                        <div class="pl-5 relative">
+                            <div class="absolute w-2 h-2 bg-gold rounded-full -left-[4px] top-1.5 shadow-[0_0_5px_#d4af37]"></div>
+                            <div class="text-gold text-sm font-semibold">09:30 - 10:00 <span class="text-gray-300 font-normal text-xs ml-1 block sm:inline">Định hướng</span></div>
+                            <div class="text-xs text-gray-400 mt-0.5 font-light">Định hướng + kế hoạch RENO 16</div>
+                        </div>
+                        <div class="pl-5 relative">
+                            <div class="absolute w-2 h-2 bg-gold rounded-full -left-[4px] top-1.5 shadow-[0_0_5px_#d4af37]"></div>
+                            <div class="text-gold text-sm font-semibold">10:00 - 11:30 <span class="text-gray-300 font-normal text-xs ml-1 block sm:inline">PG chia sẻ</span></div>
+                            <div class="text-xs text-gray-400 mt-0.5 font-light">Diễn đàn chia sẻ kinh nghiệm</div>
+                        </div>
+                        <div class="pl-5 relative">
+                            <div class="absolute w-2 h-2 bg-white rounded-full -left-[4px] top-1.5 shadow-[0_0_5px_#fff]"></div>
+                            <div class="text-white text-sm font-semibold">11:30 - 12:00 <span class="text-gray-300 font-normal text-xs ml-1 block sm:inline">Cam Quyết</span></div>
+                            <div class="text-xs text-gray-400 mt-0.5 font-light">Quét mã tải ảnh đky cam kết</div>
+                        </div>
+                        <div class="pl-5 relative">
+                            <div class="absolute w-2 h-2 bg-white rounded-full -left-[4px] top-1.5 shadow-[0_0_5px_#fff]"></div>
+                            <div class="text-white text-sm font-semibold">12:00 - 13:30 <span class="text-gray-300 font-normal text-xs ml-1 block sm:inline">Nghỉ trưa</span></div>
+                            <div class="text-xs text-gray-400 mt-0.5 font-light">Nghỉ giải lao & Chuẩn bị</div>
+                        </div>
+                        <div class="pl-5 relative">
+                            <div class="absolute w-2 h-2 bg-gold rounded-full -left-[4px] top-1.5 shadow-[0_0_5px_#d4af37]"></div>
+                            <div class="text-gold text-sm font-semibold">13:30 - 14:00 <span class="text-gray-300 font-normal text-xs ml-1 block sm:inline">Trò chơi 1</span></div>
+                            <div class="text-xs text-gray-400 mt-0.5 font-light">Cướp cờ bứt tốc</div>
+                        </div>
+                        <div class="pl-5 relative">
+                            <div class="absolute w-2 h-2 bg-gold rounded-full -left-[4px] top-1.5 shadow-[0_0_5px_#d4af37]"></div>
+                            <div class="text-gold text-sm font-semibold">14:00 - 15:00 <span class="text-gray-300 font-normal text-xs ml-1 block sm:inline">Trò chơi 2</span></div>
+                            <div class="text-xs text-gray-400 mt-0.5 font-light">Đá banh & Tổng kết trao giải</div>
+                        </div>
+                        <div class="pl-5 relative">
+                            <div class="absolute w-2 h-2 bg-white rounded-full -left-[4px] top-1.5 shadow-[0_0_5px_#fff]"></div>
+                            <div class="text-white text-sm font-semibold">15:00 - 15:30 <span class="text-gray-300 font-normal text-xs ml-1 block sm:inline">Thay đồ</span></div>
+                            <div class="text-xs text-gray-400 mt-0.5 font-light">Chuẩn bị Tiệc</div>
+                        </div>
+                        <div class="pl-5 relative">
+                            <div class="absolute w-2 h-2 bg-gold rounded-full -left-[4px] top-1.5 shadow-[0_0_5px_#d4af37]"></div>
+                            <div class="text-gold text-sm font-semibold">16:00 - 18:00 <span class="text-gray-300 font-normal text-xs ml-1 block sm:inline">Liên Hoan</span></div>
+                            <div class="text-xs text-gray-400 mt-0.5 font-light">Tiệc giao lưu</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-2 pt-2 border-t border-gold/30">
+                    <i class="fa-solid fa-angles-down text-gold/60 text-sm animate-bounce"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- TRANG 3: THÔNG TIN & DRESSCODE -->
+        <div class="page" id="page3" style="z-index: 3;">
+            <div class="page-bg"></div>
+            <div class="page-border"></div>
+            
+            <div class="page-content justify-center space-y-8">
+                <div class="text-center">
+                    <h2 class="serif text-2xl text-gold mb-3 uppercase tracking-widest border-b border-gold/30 pb-2 inline-block">Thời Gian & Địa Điểm</h2>
+                    <p class="text-lg font-medium text-white mt-4">23 . 06 . 2026</p>
+                    <p class="text-sm text-gray-300 font-light italic mt-1">Đón khách từ 08:15 AM</p>
+                    
+                    <div class="mt-6">
+                        <p class="text-lg font-bold text-gold">Kim Long Ecohost</p>
+                    </div>
+                </div>
+
+                <div class="text-center bg-black/30 p-5 rounded-xl border border-gold/20 shadow-inner">
+                    <h2 class="serif text-xl text-gold mb-4 uppercase tracking-widest">Dresscode</h2>
+                    <p class="text-xs text-gray-300 font-light mb-4">Quý khách vui lòng chọn trang phục theo các tông màu:</p>
+                    
+                    <div class="flex justify-center items-center gap-6">
+                        <div class="flex flex-col items-center gap-2">
+                            <div class="dot bg-white"></div>
+                            <span class="text-[10px] text-gray-300 uppercase tracking-wider">Trắng</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-2">
+                            <div class="dot bg-black"></div>
+                            <span class="text-[10px] text-gray-300 uppercase tracking-wider">Đen</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-2">
+                            <!-- Xanh lá cây tương đồng rực rỡ và tự nhiên giống Picture1_2 -->
+                            <div class="dot shadow-[0_0_10px_#4ade80]" style="background-color: #22c55e; border-color: rgba(212,175,55,0.6);"></div>
+                            <span class="text-[10px] text-gray-300 uppercase tracking-wider">Xanh</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-2">
+                            <div class="dot bg-red-600"></div>
+                            <span class="text-[10px] text-gray-300 uppercase tracking-wider">Đỏ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TRANG 2: THÂN GỬI -->
+        <div class="page" id="page2" style="z-index: 4;">
+            <div class="page-bg"></div>
+            <div class="page-border"></div>
+            <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+            <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+            
+            <div class="page-content justify-center text-center">
+                <p class="serif text-3xl text-gold mb-6 italic">Thân Gửi</p>
+                
+                <div class="bg-black/40 backdrop-blur-sm border border-gold/30 p-6 rounded-xl shadow-2xl mb-8 transform hover:scale-105 transition-transform duration-500">
+                    <div id="display-pronoun" class="text-xs text-gray-400 uppercase tracking-widest mb-1">Anh/Chị</div>
+                    <h3 id="display-name" class="serif text-2xl font-bold text-white mb-3">Tên Khách Mời</h3>
+                    <div id="display-title" class="inline-block px-4 py-1.5 bg-gold text-green-950 text-[10px] font-black rounded-full uppercase tracking-widest shadow-md">CHỨC DANH</div>
+                </div>
+                
+                <p class="text-sm text-gray-300 leading-relaxed font-light text-justify px-2">
+                    Trân trọng kính mời <span class="dynamic-pronoun text-gold font-medium">Anh/Chị</span> đến tham dự chương trình <strong class="text-white">Tăng Tốc Reno - Đột Phá Flagship</strong>. Sự hiện diện của <span class="dynamic-pronoun text-gold font-medium">Anh/Chị</span> là niềm vinh hạnh và là mảnh ghép hoàn hảo cho sự kiện lần này.
+                </p>
+            </div>
+        </div>
+
+        <!-- TRANG 1: BÌA SÁCH (Cover) -->
+        <div class="page cursor-pointer group" id="page1" style="z-index: 5; background: none; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.8);" onclick="handleCoverClick()">
+            <!-- Ảnh bìa sử dụng Picture1_2 nguyên bản phong cách xanh lá tươi mới của bạn -->
+            <img src="Picture1_2.jpg" class="absolute inset-0 w-full h-full object-cover rounded-xl" alt="Cover" onerror="this.src='https://placehold.co/400x700/022c22/d4af37?text=OPPO+Event'">
+            
+            <!-- Lớp phủ nhẹ -->
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent rounded-xl"></div>
+            
+            <div class="absolute inset-0 px-2 py-6 sm:p-6 flex flex-col justify-end items-center text-center pb-12">
+                <p class="text-gold text-[10px] sm:text-xs font-bold mb-2 uppercase drop-shadow-lg tracking-widest whitespace-nowrap">TĂNG TỐC RENO - ĐỘT PHÁ FLAGSHIP</p>
+                <div class="w-12 h-px bg-gold mb-6 opacity-70"></div>
+                
+                <!-- Hiệu ứng nhấp nháy chạm để mở -->
+                <div class="bg-black/50 backdrop-blur-md border border-white/20 px-6 py-2 rounded-full mt-4 flex items-center gap-2 group-hover:bg-gold transition-colors duration-500">
+                    <span class="text-sm text-white group-hover:text-green-900 font-medium">Chạm để mở thiệp</span>
+                    <i class="fa-solid fa-hand-pointer text-gold group-hover:text-green-900 animate-pulse"></i>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- NÚT BẤM ĐIỀU HƯỚNG TỔNG -->
+    <div class="nav-controls" id="nav-controls">
+        <button id="prevBtn" class="btn-luxury" onclick="goPrev()">
+            <i class="fa-solid fa-angle-left mr-1"></i> Trang Trước
+        </button>
+        <div class="text-gold/80 text-xs font-serif italic tracking-widest"><span id="pageNum">1</span> / 5</div>
+        <button id="nextBtn" class="btn-luxury" onclick="goNext()">
+            Trang Sau <i class="fa-solid fa-angle-right ml-1"></i>
+        </button>
+    </div>
+
+    <script>
+        // DỮ LIỆU KHÁCH MỜI
+        const guestData = [
+            { name: "ĐẶNG THỊ THANH MAI", title: "SENIOR PROMOTER", gender: "Nữ" },
+            { name: "ĐẶNG THỊ DIỄM TRANG", title: "SENIOR PROMOTER", gender: "Nữ" },
+            { name: "MAI TUẤN KIỆT", title: "SENIOR PROMOTER", gender: "Nam" },
+            { name: "DƯƠNG HOÀNG HỢP", title: "SALES LEADER", gender: "Nam" },
+            { name: "NGUYỄN VĂN HÙNG EM", title: "SALES", gender: "Nam" },
+            { name: "NGUYỄN NHẬT TRƯỜNG", title: "IOT SALES LEADER", gender: "Nam" },
+            { name: "PHAN HUỲNH QUỐC ĐẠT", title: "TRAINER LEADER", gender: "Nam" },
+            { name: "NGUYỄN THỊ MỸ GẤM", title: "SENIOR PROMOTER", gender: "Nữ" },
+            { name: "ĐOÀN VŨ LINH", title: "SENIOR PROMOTER", gender: "Nam" },
+            { name: "TRẦN PHƯỚC SANG", title: "SENIOR PROMOTER", gender: "Nam" },
+            { name: "TRẦN HUỲNH KHANG", title: "SENIOR TRAINER", gender: "Nam" },
+            { name: "PHAN THẾ MỸ", title: "RM", gender: "Nam" },
+            { name: "TRẦN NGỌC LỢI", title: "SENIOR PROMOTER", gender: "Nữ" },
+            { name: "ÂU PHÚ ĐỨC", title: "SALES", gender: "Nam" },
+            { name: "NGUYỄN THỊ TÚ NGUYÊN", title: "SENIOR PROMOTER", gender: "Nữ" },
+            { name: "NGUYỄN ĐÌNH BẢO NGỌC", title: "SENIOR PROMOTER", gender: "Nữ" },
+            { name: "TRỊNH TRẦN TRÍ NHÂN", title: "SENIOR PROMOTER", gender: "Nam" },
+            { name: "TRƯƠNG PHÚ ÂN", title: "SALES", gender: "Nam" },
+            { name: "NGUYỄN NGỌC BẢO TRÂN", title: "PGPB", gender: "Nữ" },
+            { name: "NGUYỄN THỊ NGUYÊN", title: "SALES ADMIN", gender: "Nữ" },
+            { name: "NGUYỄN HOÀNG THƠ", title: "PGPB", gender: "Nữ" },
+            { name: "LA THỊ THÙY TRANG", title: "PGPB", gender: "Nữ" },
+            { name: "TRẦN XUÂN THI", title: "PGPB", gender: "Nữ" },
+            { name: "NGUYỄN THỊ NGỌC KHÁNH", title: "PGPB", gender: "Nữ" },
+            { name: "ĐOÀN THỊ THU XUÂN", title: "PGPB", gender: "Nữ" },
+            { name: "NGUYỄN THỊ TRƯỜNG AN", title: "PGPB", gender: "Nữ" },
+            { name: "ĐOÀN THỊ TUYẾT NGÂN", title: "PGPB", gender: "Nữ" },
+            { name: "MAI THỊ THẢO SƯƠNG", title: "PGPB", gender: "Nữ" },
+            { name: "NGUYỄN THỊ NGỌC QUYỀN", title: "PGPB", gender: "Nữ" },
+            { name: "NGUYỄN HỮU TÌNH", title: "PGPB", gender: "Nam" },
+            { name: "HUỲNH THỊ KIM YẾN", title: "PGPB", gender: "Nữ" },
+            { name: "LIÊU NGỌC THÚY", title: "PGPB", gender: "Nữ" },
+            { name: "ĐẶNG THỊ NGỌC LIỄU", title: "PGPB", gender: "Nữ" },
+            { name: "LÊ VĂN LUÂN", title: "PGPB", gender: "Nam" },
+            { name: "NGUYỄN THỊ KIM DIỆU", title: "PGPB", gender: "Nữ" },
+            { name: "NGUYỄN THỊ KIỀU NƯƠNG", title: "PGPB", gender: "Nữ" },
+            { name: "LÊ TUẤN KIỆT", title: "SALES", gender: "Nam" },
+            { name: "BÙI TRUNG TÌNH", title: "TRAINER", gender: "Nam" },
+            { name: "LÊ THỊ CẨM TÚ", title: "PGPB", gender: "Nữ" },
+            { name: "BÙI THỊ NHƯ Ý", title: "PGPB", gender: "Nữ" },
+            { name: "NGUYỄN VĂN KHOA", title: "PGPB", gender: "Nam" },
+            { name: "THÁI THỊ TUYẾT NHI", title: "PGPB", gender: "Nữ" },
+            { name: "LÊ THỊ HỒNG THƯ", title: "PGPB", gender: "Nữ" },
+            { name: "NGUYỄN PHƯỚC HUY", title: "PGPB", gender: "Nam" },
+            { name: "NGUYỄN NGỌC TƯỜNG VY", title: "PGPB", gender: "Nữ" },
+            { name: "VÕ HOÀNG PHƯƠNG LINH", title: "PGPB", gender: "Nữ" },
+            { name: "DƯƠNG NGUYỄN MINH HÒN", title: "PGPB", gender: "Nam" },
+            { name: "NGUYỄN THẢO NGÂN", title: "PGPB", gender: "Nữ" },
+            { name: "LÊ HỒNG MỸ", title: "PGPB", gender: "Nam" },
+            { name: "DƯƠNG PHAN THÁI", title: "PGPB", gender: "Nam" },
+            { name: "NGUYỄN TẤN ĐẠT", title: "SALES", gender: "Nam" },
+            { name: "NGUYỄN THANH HỮU", title: "PGPB", gender: "Nam" },
+            { name: "NGUYỄN THỊ DIỄM TIÊN", title: "PGPB", gender: "Nữ" },
+            { name: "PHẠM THỊ THANH THẢO", title: "PGPB", gender: "Nữ" },
+            { name: "MAI THÚY NGÂN", title: "PGPB", gender: "Nữ" },
+            { name: "PHẠM ÁI TRÂN", title: "PGPB", gender: "Nữ" },
+            { name: "PHẠM THỊ NHƯ Ý", title: "PGPB", gender: "Nữ" },
+            { name: "NGUYỄN CÔNG KHANH", title: "PGPB", gender: "Nam" },
+            { name: "LƯU THỊ MAI PHƯƠNG", title: "PGPB", gender: "Nữ" },
+            { name: "PHẠM THANH TÂM", title: "PGPB", gender: "Nam" },
+            { name: "TỐNG KIM XUYẾN", title: "PGPB", gender: "Nữ" },
+            { name: "PHẠM MINH THI", title: "PGPB", gender: "Nam" },
+            { name: "DƯƠNG THÀNH MINH", title: "PGPB", gender: "Nam" },
+            { name: "NGUYỄN VĂN VŨ LUÂN", title: "PGPB", gender: "Nam" },
+            { name: "MAI TẤN PHONG", title: "PGPB", gender: "Nam" },
+            { name: "NGUYỄN VIẾT THÁI", title: "SALES", gender: "Nam" },
+            { name: "Admin", title: "QUẢN TRỊ VIÊN", gender: "Nam" }
+        ];
+
+        // Thiết lập playlist nhạc chất lượng cao kèm dự phòng mượt mà hoàn toàn không lỗi CORS
+        const musicPlaylist = [
+            "SON TUNG M-TP x TYGA _ COME MY WAY _ OFFICIAL MUSIC VIDEO [SlQR9iu09bQ]_3.mp3",
+            "SON TUNG M-TP x TYGA _ COME MY WAY _ OFFICIAL MUSIC VIDEO [SlQR9iu09bQ]_2.mp3",
+            // Nguồn trực tuyến Internet Archive (Archive.org) chất lượng cao, có CORS header đầy đủ, tránh tuyệt đối lỗi chặn tải
+            "https://archive.org/download/100ClassicalMusicMasterpieces/1698%20Pachelbel%20%2C%20Canon%20in%20D.mp3"
+        ];
+        
+        let currentTrackIndex = 0;
+        let audioInitialized = false;
+        let isMusicPlaying = false;
+        let shouldPlay = false; // Mong muốn nghe nhạc của người dùng
+        let audioPlayPromise = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const audio = document.getElementById('bg-music');
+            
+            // Khởi tạo track đầu tiên
+            audio.src = musicPlaylist[currentTrackIndex];
+            
+            // Xử lý khi bài hát hiện tại bị lỗi không tải được
+            audio.addEventListener('error', () => {
+                console.warn(`Lỗi không tải được bài hát chỉ mục ${currentTrackIndex}: ${musicPlaylist[currentTrackIndex]}`);
+                switchToNextTrack();
+            });
+        });
+
+        function switchToNextTrack() {
+            const audio = document.getElementById('bg-music');
+            if (currentTrackIndex < musicPlaylist.length - 1) {
+                currentTrackIndex++;
+                console.log(`Đang tự động chuyển sang bản nhạc dự phòng tiếp theo: ${musicPlaylist[currentTrackIndex]}`);
+                audio.src = musicPlaylist[currentTrackIndex];
+                audio.load();
+                if (shouldPlay) {
+                    setTimeout(() => {
+                        safePlay();
+                    }, 150); // Tránh lỗi AbortError của trình duyệt do chuyển tiếp quá nhanh
+                }
+            } else {
+                console.error("Toàn bộ các tệp nhạc bao gồm tệp dự phòng trực tuyến đều không tải được.");
+            }
+        }
+
+        function safePlay() {
+            const audio = document.getElementById('bg-music');
+            if (!audio) return;
+
+            if (audioPlayPromise) return; // Đang có luồng play chưa hoàn tất, tránh chạy đè
+
+            try {
+                audioPlayPromise = audio.play();
+                if (audioPlayPromise !== undefined) {
+                    audioPlayPromise.then(() => {
+                        audioPlayPromise = null;
+                        isMusicPlaying = true;
+                        updateMusicUI();
+                    }).catch(err => {
+                        audioPlayPromise = null;
+                        console.warn("Yêu cầu phát nhạc bị ngắt quãng hoặc bị chặn do bảo mật duyệt web:", err);
+                        isMusicPlaying = false;
+                        updateMusicUI();
+                    });
+                }
+            } catch (e) {
+                audioPlayPromise = null;
+                console.error("Lỗi hệ thống âm thanh:", e);
+            }
+        }
+
+        function safePause() {
+            const audio = document.getElementById('bg-music');
+            if (!audio) return;
+
+            if (audioPlayPromise) {
+                audioPlayPromise.then(() => {
+                    audio.pause();
+                    audioPlayPromise = null;
+                    isMusicPlaying = false;
+                    updateMusicUI();
+                }).catch(() => {
+                    audio.pause();
+                    audioPlayPromise = null;
+                    isMusicPlaying = false;
+                    updateMusicUI();
+                });
+            } else {
+                audio.pause();
+                isMusicPlaying = false;
+                updateMusicUI();
+            }
+        }
+
+        // Kích hoạt phát nhạc đồng bộ trực tiếp ngay trên nhấp chuột
+        function tryPlayMusic() {
+            shouldPlay = true; 
+            if (!audioInitialized) {
+                const audio = document.getElementById('bg-music');
+                audio.load();
+                audioInitialized = true;
+            }
+            safePlay();
+        }
+
+        // Tắt/Mở nhạc chủ động từ Widget nổi
+        function toggleMusic() {
+            const audio = document.getElementById('bg-music');
+            if (audio.paused) {
+                shouldPlay = true;
+                safePlay();
+            } else {
+                shouldPlay = false;
+                safePause();
+            }
+        }
+
+        function updateMusicUI() {
+            const btn = document.getElementById('music-btn');
+            const icon = document.getElementById('music-icon');
+            if (isMusicPlaying) {
+                icon.className = "fa-solid fa-compact-disc text-gold text-lg music-spin";
+                btn.style.borderColor = "#f3e5ab"; // Sáng vàng tinh tế khi phát
+            } else {
+                icon.className = "fa-solid fa-music text-gold text-lg";
+                btn.style.borderColor = "rgba(212, 175, 55, 0.4)";
+            }
+        }
+
+        function removeAccents(str) {
+            return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').trim().toLowerCase();
+        }
+
+        function handleEnter(e) { if (e.key === 'Enter') checkName(); }
+
+        // LOGIC ĐĂNG NHẬP XÁC THỰC DANH TÍNH GUEST
+        function checkName() {
+            const inputElement = document.getElementById('guest-name-input');
+            const errorElement = document.getElementById('error-msg');
+            const inputValue = inputElement.value;
+            const normalizedInput = removeAccents(inputValue);
+
+            if (!normalizedInput) {
+                errorElement.innerText = "Vui lòng nhập tên của bạn.";
+                errorElement.classList.remove('hidden');
+                return;
+            }
+
+            const foundGuest = guestData.find(guest => removeAccents(guest.name) === normalizedInput);
+
+            if (foundGuest) {
+                errorElement.classList.add('hidden');
+                
+                // Cập nhật dữ liệu vào các thẻ hiển thị trên thiệp mời
+                const pronoun = foundGuest.gender.toLowerCase() === 'nam' ? 'Anh' : 'Chị';
+                document.getElementById('display-pronoun').innerText = pronoun;
+                document.getElementById('display-name').innerText = foundGuest.name;
+                document.getElementById('display-title').innerText = foundGuest.title;
+                document.querySelectorAll('.dynamic-pronoun').forEach(el => el.innerText = pronoun);
+                
+                // PHÁT NHẠC ĐỒNG BỘ: Gọi trực tiếp tại luồng nhấp chuột để tránh bị trình duyệt di động chặn
+                tryPlayMusic();
+
+                // Chuyển màn hình từ đăng nhập sang sách lật
+                const loginScreen = document.getElementById('login-screen');
+                const book = document.getElementById('invitation-book');
+                
+                loginScreen.classList.add('opacity-0');
+                setTimeout(() => {
+                    loginScreen.style.display = 'none';
+                    book.classList.remove('hidden');
+                    document.getElementById('music-widget').classList.remove('hidden');
+                    shootConfetti();
+                }, 700);
+            } else {
+                errorElement.innerText = "Không tìm thấy tên. Vui lòng kiểm tra lại chính tả!";
+                errorElement.classList.remove('hidden');
+                inputElement.classList.add('translate-x-2', '-translate-x-2');
+                setTimeout(() => inputElement.classList.remove('translate-x-2', '-translate-x-2'), 300);
+            }
+        }
+
+        function shootConfetti() {
+            try {
+                if (typeof confetti !== 'function') return;
+                var duration = 4 * 1000;
+                var animationEnd = Date.now() + duration;
+                var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 100, colors: ['#d4af37', '#f3e5ab', '#ffffff', '#22c55e'] };
+
+                function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+
+                var interval = setInterval(function() {
+                    var timeLeft = animationEnd - Date.now();
+                    if (timeLeft <= 0) return clearInterval(interval);
+                    var particleCount = 50 * (timeLeft / duration);
+                    confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                    confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+                }, 250);
+            } catch (err) {}
+        }
+
+        // LOGIC LẬT TRANG 3D
+        let currentPage = 1;
+        const totalPages = 5;
+        let isAnimating = false;
+
+        function updateButtons() {
+            document.getElementById('pageNum').innerText = currentPage;
+            document.getElementById('prevBtn').disabled = (currentPage === 1);
+            document.getElementById('nextBtn').disabled = (currentPage === totalPages);
+            
+            // Hiển thị thanh điều hướng sau khi lật khỏi bìa
+            const nav = document.getElementById('nav-controls');
+            if(currentPage > 1) {
+                nav.classList.add('show');
+            } else {
+                nav.classList.remove('show');
+            }
+        }
+
+        function handleCoverClick() {
+            // Khi khách chạm trực tiếp vào bìa, kích hoạt phát nhạc đồng bộ
+            tryPlayMusic();
+            goNext();
+        }
+
+        function goNext() {
+            if (currentPage < totalPages && !isAnimating) {
+                isAnimating = true;
+                let currentCard = document.getElementById('page' + currentPage);
+                
+                // Thêm class flipped để xoay card 110 độ sang trái và mờ đi
+                currentCard.classList.add('flipped');
+
+                currentPage++;
+                updateButtons();
+                
+                // Khóa animation 800ms để hiệu ứng lật mượt mà kết thúc
+                setTimeout(() => { isAnimating = false; }, 800); 
+            }
+        }
+
+        function goPrev() {
+            if (currentPage > 1 && !isAnimating) {
+                isAnimating = true;
+                currentPage--;
+                
+                let prevCard = document.getElementById('page' + currentPage);
+                
+                // Xóa class flipped để card xoay trở lại
+                prevCard.classList.remove('flipped');
+
+                updateButtons();
+                setTimeout(() => { isAnimating = false; }, 800);
+            }
+        }
+
+        // Vuốt màn hình điện thoại để lật trang tự nhiên
+        let touchstartX = 0;
+        let touchendX = 0;
+        const bookContainer = document.getElementById('invitation-book');
+        
+        bookContainer.addEventListener('touchstart', e => {
+            touchstartX = e.changedTouches[0].screenX;
+        }, {passive: true});
+
+        bookContainer.addEventListener('touchend', e => {
+            touchendX = e.changedTouches[0].screenX;
+            if (touchendX < touchstartX - 50) goNext(); // Vuốt sang trái -> Trang tiếp theo
+            if (touchendX > touchstartX + 50) goPrev(); // Vuốt sang phải -> Trang trước đó
+        }, {passive: true});
+
+    </script>
+</body>
+</html>
